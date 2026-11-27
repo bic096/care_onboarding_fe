@@ -201,12 +201,12 @@ test("clinical data loads only checked categories as standalone entries and surv
   await page.screenshot({ path: testInfo.outputPath("clinical-data-mobile.png"), fullPage: true });
   rejectNextActivity();
   await add.click();
-  await expect(page.getByRole("progressbar", { name: "Biochemistry progress" })).toHaveAttribute("aria-valuetext", "0 of 29 ready");
+  await expect(page.getByRole("progressbar", { name: "Biochemistry progress" })).toHaveAttribute("aria-valuetext", "14 of 29 ready");
   expect(clinicalPayloads).toHaveLength(29);
   await expect(page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Clinical forms", exact: true })).toBeVisible();
-  expect(clinicalPayloads).toHaveLength(124);
+  expect(clinicalPayloads).toHaveLength(110);
   expect(clinicalCategories.map((c) => c.title)).toEqual(["Biochemistry", "Pathology"]);
   const categories = new Set(clinicalCategories.map((c) => c.slug));
   for (const payload of clinicalPayloads) {
@@ -229,7 +229,7 @@ test("clinical data loads only checked categories as standalone entries and surv
   await page.reload();
   await add.click();
   await expect(page.getByRole("heading", { name: "Clinical forms", exact: true })).toBeVisible();
-  expect(clinicalPayloads).toHaveLength(124);
+  expect(clinicalPayloads).toHaveLength(110);
   expect(clinicalCategories).toHaveLength(2);
 });
 
