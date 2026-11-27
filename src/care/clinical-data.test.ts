@@ -142,21 +142,21 @@ test("partial imports retry only missing entries and permission failures stop la
   assert.equal(writes.filter((w) => w.body.slug_value === "later").length, 1);
 });
 
-test("activities are sent in upsert chunks of at most 100 and a failed chunk is counted entirely", async () => {
+test("activities are sent in upsert chunks of at most 50 and a failed chunk is counted entirely", async () => {
   const { upserts, rejectNext } = mock();
   const items = Array.from({ length: 250 }, (_, i) => ({ ...fixture, title: `Item ${i}`, slug_value: `item-${i}` }));
   rejectNext("activity_definition", 400);
   let report: BatchProgress | undefined;
   assert.equal(await importClinicalData(facility, [{ ...dataset, items }], (_title, progress) => { report = progress; }), false);
-  assert.deepEqual(upserts, [100, 100, 50]);
-  assert.equal(report?.failed, 100);
-  assert.equal(report?.created, 150);
+  assert.deepEqual(upserts, [50, 50, 50, 50, 50]);
+  assert.equal(report?.failed, 50);
+  assert.equal(report?.created, 200);
   assert.equal(report?.failures.length, 1);
-  assert.equal(report?.failures[0].label, "Item 0 and 99 more");
+  assert.equal(report?.failures[0].label, "Item 0 and 49 more");
   assert.equal(await importClinicalData(facility, [{ ...dataset, items }], (_title, progress) => { report = progress; }), true);
-  assert.deepEqual(upserts, [100, 100, 50, 100]);
-  assert.equal(report?.skipped, 150);
-  assert.equal(report?.created, 100);
+  assert.deepEqual(upserts, [50, 50, 50, 50, 50, 50]);
+  assert.equal(report?.skipped, 200);
+  assert.equal(report?.created, 50);
 });
 
 test("a lost upsert response is recovered on retry without duplicates", async () => {

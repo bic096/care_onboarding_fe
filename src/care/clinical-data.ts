@@ -30,7 +30,7 @@ const loaders: Record<string, () => Promise<{ default: { category: string; items
   radiology: () => import("../../data_source/activity-definitions/radiology.json"),
 };
 // CARE's default MAX_DATAPOINTS_PER_UPSERT; each request is saved all-or-nothing.
-export const UPSERT_BATCH_SIZE = 100;
+export const UPSERT_BATCH_SIZE = 50;
 const fullSlug = (facilityId: string, value: string) => `f-${facilityId}-${value}`.toLowerCase();
 
 export function activityPayload(item: ActivityFixture, category: string) {
