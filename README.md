@@ -210,3 +210,5 @@ that same subdirectory before deployment. Local builds default to `/`.
 For another hosting subdirectory, set `ONBOARDING_BASE_PATH` when building and
 previewing. Avoid Vite's relative `./` base: the federation plugin generates
 incorrect nested `assets/assets/` imports with that setting.
+The `public/.nojekyll` marker is copied into `dist/` so GitHub Pages serves
+federation chunks whose names begin with underscores.
