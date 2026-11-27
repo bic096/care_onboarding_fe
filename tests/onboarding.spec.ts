@@ -18,7 +18,7 @@ async function fillStaffRow(page: import("@playwright/test").Page, index = 0) {
   await page.getByLabel("Last name").nth(index).fill("Doctor");
   await page.getByLabel("Username").nth(index).fill(`example_doctor_${index + 1}`);
   await page.getByRole("textbox", { name: "Email", exact: true }).nth(index).fill(`example${index + 1}@clinic.test`);
-  await page.getByRole("textbox", { name: "Phone", exact: true }).nth(index).fill(`900000000${index}`);
+  await page.getByRole("textbox", { name: "Phone", exact: true }).nth(index).fill(`91234567${index}`);
   await page.getByRole("combobox", { name: "Role", exact: true }).nth(index).click();
   await page.getByRole("option", { name: "Doctor", exact: true }).click();
   await page.getByRole("combobox", { name: "Gender", exact: true }).nth(index).click();
@@ -298,7 +298,7 @@ test("loads as a federated remote and completes simple onboarding without editin
   await page.getByRole("combobox", { name: "Clinic type" }).click();
   await page.getByRole("option", { name: "Private Hospital", exact: true }).click();
   await page.getByLabel("Clinic name").fill("Example Clinic");
-  await page.getByLabel("Phone number").fill("9000000000");
+  await page.getByLabel("Phone number").fill("912345678");
   await page.getByLabel("PIN code").fill("683101");
   await page.getByLabel("Address").fill("Example road");
   await page.getByRole("button", { name: "Create clinic" }).click();
@@ -588,7 +588,7 @@ test("creates department links, staff access and numbering before loading standa
   await expect(page.getByRole("option", { name: "Volunteer", exact: true })).toHaveCount(0);
   await page.getByRole("option", { name: "Doctor", exact: true }).click();
   await page.getByRole("textbox", { name: "Email", exact: true }).fill("example@clinic.test");
-  await expect(page.getByRole("combobox", { name: "Country calling code" })).toHaveText("IN +91");
+  await expect(page.getByRole("combobox", { name: "Country calling code" })).toHaveText("SD +249");
   await page.getByRole("combobox", { name: "Country calling code" }).click();
   await page.getByRole("option", { name: "United Kingdom (+44)", exact: true }).click();
   await page.getByRole("textbox", { name: "Phone", exact: true }).fill("7700900123");
@@ -637,7 +637,7 @@ test("creates department links, staff access and numbering before loading standa
   expect(saved).not.toContain("example@clinic.test");
 });
 
-test("clinic phone defaults to India, sanitizes typing and paste, and rejects short numbers", async ({ page, context }) => {
+test("clinic phone defaults to Sudan, sanitizes typing and paste, and rejects short numbers", async ({ page, context }) => {
   const { writes, phonePayloads } = await backend(context);
   await context.addInitScript(() => {
     localStorage.setItem(`care_onboarding_fe:${location.origin}:progress`, JSON.stringify({
@@ -651,28 +651,29 @@ test("clinic phone defaults to India, sanitizes typing and paste, and rejects sh
   await page.goto("/admin/onboarding");
   const country = page.getByRole("combobox", { name: "Country calling code" });
   const phone = page.getByRole("textbox", { name: "Phone number", exact: true });
-  await expect(country).toHaveText("IN +91");
+  await expect(country).toHaveText("SD +249");
   await country.click();
   expect(await page.getByRole("option").count()).toBeGreaterThan(200);
   await expect(page.getByRole("listbox")).toHaveCSS("max-height", "280px");
   await page.keyboard.press("Escape");
-  await phone.pressSequentially("abc90000xyz");
-  await expect(phone).toHaveValue("90000");
+  await phone.pressSequentially("abc91234xyz");
+  await expect(phone).toHaveValue("91234");
   await page.getByRole("button", { name: "Create clinic" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "exactly 10 digits" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "valid phone number for the selected country" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Address", exact: true })).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByRole("textbox", { name: "Address", exact: true })).toHaveAccessibleDescription("Enter the address.");
   expect(writes).toEqual([]);
   await phone.fill("");
   await phone.evaluate((element) => {
     const clipboardData = new DataTransfer();
-    clipboardData.setData("text", "90abc 000-00000 123");
+    clipboardData.setData("text", "9abc123-45678-9999999");
     element.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
   });
-  await expect(phone).toHaveValue("9000000000");
+  await expect(phone).toHaveValue("912345678999999");
   await phone.press("End");
   await phone.pressSequentially("123");
-  await expect(phone).toHaveValue("9000000000");
+  await expect(phone).toHaveValue("912345678999999");
+  await phone.fill("912345678");
   await page.getByRole("combobox", { name: "Clinic type" }).click();
   await page.getByRole("option", { name: "Private Hospital", exact: true }).click();
   await page.getByLabel("Clinic name").fill("Phone Test Clinic");
@@ -680,7 +681,7 @@ test("clinic phone defaults to India, sanitizes typing and paste, and rejects sh
   await page.getByLabel("Address").fill("Example road");
   await page.getByRole("button", { name: "Create clinic" }).click();
   await expect(page.getByRole("heading", { name: "Departments", exact: true })).toBeVisible();
-  expect(phonePayloads).toEqual(["+919000000000"]);
+  expect(phonePayloads).toEqual(["+249912345678"]);
 });
 
 test("clinic PIN code limits typing and paste to six digits and requires all six on submission", async ({ page, context }) => {
@@ -695,7 +696,7 @@ test("clinic PIN code limits typing and paste to six digits and requires all six
   await page.getByRole("combobox", { name: "Clinic type" }).click();
   await page.getByRole("option", { name: "Private Hospital", exact: true }).click();
   await page.getByLabel("Clinic name").fill("PIN Test Clinic");
-  await page.getByLabel("Phone number").fill("9000000000");
+  await page.getByLabel("Phone number").fill("912345678");
   await page.getByLabel("Address").fill("Example road");
   const pin = page.getByRole("textbox", { name: "PIN code", exact: true });
   await expect(pin).toHaveAttribute("maxlength", "6");
@@ -742,7 +743,7 @@ test("duplicate staff identifiers show errors at each affected input without wri
   for (const field of [
     { name: "Username", value: "same_user" },
     { name: "Email", value: "same@clinic.test" },
-    { name: "Phone", value: "9000000000" },
+    { name: "Phone", value: "912345678" },
   ]) {
     for (const control of await page.getByRole("textbox", { name: field.name, exact: true }).all()) {
       await control.fill(field.value);

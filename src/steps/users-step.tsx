@@ -25,7 +25,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { runBatch, type BatchProgress } from "@/lib/batch";
 import { ApiError } from "@/lib/api";
 import { errorText } from "@/lib/format";
-import { phoneToInternational, validPhone, type PhoneNumber } from "@/lib/phone";
+import { DEFAULT_PHONE_COUNTRY, phoneToInternational, PHONE_NUMBER_ERROR, validPhone, type PhoneNumber } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { useWizard } from "@/state/wizard";
 
@@ -53,7 +53,7 @@ const blankRow = (): Row => ({
   last_name: "",
   username: "",
   email: "",
-  phone: { country: "IN", number: "" },
+  phone: { country: DEFAULT_PHONE_COUNTRY, number: "" },
   gender: "",
   role: "",
   departments: [],
@@ -72,7 +72,7 @@ function rowErrors(r: Row, all: Row[]): RowErrors {
   else if (all.some((o) => o !== r && sameName(o.username, r.username))) errors.username = "Each staff member needs a different username.";
   if (!EMAIL.test(r.email.trim())) errors.email = "Enter a valid email address.";
   else if (all.some((o) => o !== r && sameName(o.email, r.email))) errors.email = "This email is already entered for another staff member.";
-  if (!validPhone(r.phone)) errors.phone = "Enter exactly 10 digits for the phone number.";
+  if (!validPhone(r.phone)) errors.phone = PHONE_NUMBER_ERROR;
   else if (all.some((o) => o !== r && validPhone(o.phone) && phoneToInternational(o.phone) === phoneToInternational(r.phone))) errors.phone = "This phone number is already entered for another staff member.";
   if (!r.gender) errors.gender = "Choose a gender.";
   if (!r.role) errors.role = "Choose a staff role.";

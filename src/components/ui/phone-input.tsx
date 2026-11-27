@@ -43,8 +43,8 @@ export function PhoneInput({
       </SelectContent>
     </Select>
     <Input id={inputId} type="tel" inputMode="numeric" autoComplete="tel-national"
-      placeholder="10-digit number" className="rounded-l-none"
-      value={value.number} disabled={disabled} maxLength={10} pattern="[0-9]{10}"
+      placeholder="National number" className="rounded-l-none"
+      value={value.number} disabled={disabled} maxLength={15}
       onChange={(event) => onChange({ ...value, number: phoneDigits(event.target.value) })}
       onPaste={(event) => {
         event.preventDefault();

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { errorText, initialsOf } from "@/lib/format";
-import { phoneToInternational, validPhone, type PhoneNumber } from "@/lib/phone";
+import { DEFAULT_PHONE_COUNTRY, phoneToInternational, PHONE_NUMBER_ERROR, validPhone, type PhoneNumber } from "@/lib/phone";
 import { ApiError } from "@/lib/api";
 import { useWizard } from "@/state/wizard";
 
@@ -22,13 +22,13 @@ type Form = {
   description: string;
 };
 
-const EMPTY: Form = { name: "", facility_type: "", phone: { country: "IN", number: "" }, pincode: "", address: "", description: "" };
+const EMPTY: Form = { name: "", facility_type: "", phone: { country: DEFAULT_PHONE_COUNTRY, number: "" }, pincode: "", address: "", description: "" };
 
 function validate(f: Form): Partial<Record<keyof Form, string>> {
   const errors: Partial<Record<keyof Form, string>> = {};
   if (!f.name.trim()) errors.name = "Enter your clinic's name.";
   if (!f.facility_type) errors.facility_type = "Choose a clinic type.";
-  if (!validPhone(f.phone)) errors.phone = "Enter exactly 10 digits for the phone number.";
+  if (!validPhone(f.phone)) errors.phone = PHONE_NUMBER_ERROR;
   if (!/^\d{6}$/.test(f.pincode.trim())) errors.pincode = "Enter the 6-digit PIN code.";
   if (!f.address.trim()) errors.address = "Enter the address.";
   return errors;

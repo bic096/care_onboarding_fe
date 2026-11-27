@@ -28,7 +28,7 @@ export async function prepareInstance(
     if (stateIds.has(state.name.toLowerCase())) return "skipped";
     stateIds.set(state.name.toLowerCase(), (await createState(state.name)).id);
     return "created";
-  }, (p) => onProgress("States and union territories", p), 2);
+  }, (p) => onProgress("States", p), 2);
   if (stateReport.failed) return false;
 
   const districts = await listAllDistricts();

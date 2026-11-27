@@ -19,7 +19,7 @@ export const ROLE_ORGANIZATIONS = [
   "Volunteer",
 ];
 
-const COUNTRY = "India";
+const COUNTRY = "Sudan";
 
 export function listStates(): Promise<Organization[]> {
   return listAll<Organization>("/organization/?org_type=govt&level_cache=0");

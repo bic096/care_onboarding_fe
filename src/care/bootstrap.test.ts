@@ -23,7 +23,8 @@ test("a failed role import never proceeds to states or marks preparation complet
   assert.deepEqual([...titles], ["Roles"]);
 });
 
-test("a completed geography import is idempotent across all 726 districts", async () => {
+test("a completed geography import is idempotent across all 188 districts", async () => {
+  assert.equal(STATES.reduce((count, state) => count + state.districts.length, 0), 188);
   let writes = 0;
   globalThis.fetch = async (url, options) => {
     if (options?.method !== "GET") writes++;
@@ -39,4 +40,24 @@ test("a completed geography import is idempotent across all 726 districts", asyn
   };
   assert.equal(await prepareInstance(() => {}, (roles) => assert.equal(Object.keys(roles).length, 7)), true);
   assert.equal(writes, 0);
+});
+
+test("new geography organizations include Sudan country metadata", async () => {
+  type CreatedOrganization = { name: string; metadata: Record<string, unknown> };
+  const created: CreatedOrganization[] = [];
+  globalThis.fetch = async (_url, options) => {
+    if (options?.method === "POST") {
+      const body = JSON.parse(String(options.body)) as CreatedOrganization;
+      created.push(body);
+      return Response.json({ id: `org-${created.length}`, name: body.name });
+    }
+    return Response.json({ count: 0, results: [] });
+  };
+  assert.equal(await prepareInstance(() => {}, () => {}), true);
+  const states = created.filter((org) => org.metadata.govt_org_type === "state");
+  const districts = created.filter((org) => org.metadata.govt_org_type === "district");
+  assert.equal(states.length, 18);
+  assert.equal(districts.length, 188);
+  assert.ok(states.every((org) => org.metadata.country === "Sudan"));
+  assert.ok(districts.every((org) => org.metadata.country === "Sudan"));
 });
